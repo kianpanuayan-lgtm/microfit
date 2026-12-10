@@ -1,0 +1,2 @@
+-keep class com.macrofit.app.network.** { *; }
+-keep class com.macrofit.app.model.** { *; }

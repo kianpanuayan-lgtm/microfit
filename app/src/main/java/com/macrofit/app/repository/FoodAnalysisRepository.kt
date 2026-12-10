@@ -74,8 +74,13 @@ class FoodAnalysisRepository(
                 )
             )
 
+            val configuredModel = BuildConfig.GEMINI_MODEL
+                .trim()
+                .removePrefix("models/")
+                .ifBlank { "gemini-3.5-flash-lite" }
+
             val response = apiService.generateContent(
-                model = BuildConfig.GEMINI_MODEL.ifBlank { "gemini-2.5-flash" },
+                model = configuredModel,
                 apiKey = apiKey,
                 request = request
             )

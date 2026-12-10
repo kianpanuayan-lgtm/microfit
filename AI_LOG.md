@@ -69,6 +69,10 @@ Rules:
 - **Discovery**: On Android 12+, the OS system splash window overlapped most of the initial `1100ms` Compose splash delay, making the custom MacroFit `01 · Splash` screen barely visible.
 - **Fix**: Increased the minimum Compose splash display duration in `SplashScreen.kt` to `2200ms` so the branded black-and-lime splash screen renders clearly before transitioning to Welcome or Home.
 
+### Issue 6: Gemini API HTTP 404 (`models/gemini-2.5-flash` Retired for New Keys)
+- **Discovery**: During live food scanning on a physical phone, Gemini returned `HTTP 404 NOT_FOUND`: *"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite"*.
+- **Fix**: Updated `GEMINI_MODEL` in `local.properties`, `app/build.gradle.kts`, and `FoodAnalysisRepository.kt` to `gemini-3.5-flash-lite`, stripped any accidental `models/` prefix, and verified a live `HTTP 200` structured JSON meal recognition response.
+
 ---
 
 ## 4. Actual Testing Performed

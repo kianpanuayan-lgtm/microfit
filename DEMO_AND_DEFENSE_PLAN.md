@@ -15,7 +15,7 @@
 ### 3. Live Food Scanning & Gemini Vision Analysis (2 minutes)
 - Tap **Scan Food Now** -> demonstrate real **CameraX** preview with viewfinder guides, flash toggle, and camera switch (or **Upload from Gallery** using Android Photo Picker).
 - Capture/select a meal photo -> review **Image Preview** -> tap **Analyze Food**.
-- Point out the animated **Analyzing Your Food...** screen while the app corrects EXIF orientation, resizes to `<= 1280px`, compresses to `80%` JPEG, and calls Gemini (`gemini-2.5-flash`) with `responseMimeType: "application/json"`.
+- Point out the animated **Analyzing Your Food...** screen while the app corrects EXIF orientation, resizes to `<= 1280px`, compresses to `80%` JPEG, and calls Gemini (`gemini-3.5-flash-lite`) with `responseMimeType: "application/json"`.
 - Present the **Analysis Results** screen: identified meal, confidence badge, estimated serving size, calories, protein/carbs/fat, AI fitness insights, and the estimates disclaimer.
 
 ### 4. Saving, History, Search, Delete & Persistence (1 minute)
@@ -37,7 +37,7 @@
 2. **How does CameraX work in MacroFit?**
    - `ProcessCameraProvider` binds `Preview` and `ImageCapture` to Compose's `LifecycleOwner` inside an `AndroidView(PreviewView)`. It supports torch/flash control, front/back lens switching, and writes captured JPEGs via `FileProvider`.
 3. **How does the Gemini API analyze images?**
-   - `ImageProcessor` validates the MIME type, fixes EXIF orientation, scales the longest edge to `<= 1280px`, compresses to `80%` JPEG, and Base64-encodes it into `inlineData`. Retrofit sends a `POST` to `v1beta/models/gemini-2.5-flash:generateContent` with `responseMimeType: "application/json"`.
+   - `ImageProcessor` validates the MIME type, fixes EXIF orientation, scales the longest edge to `<= 1280px`, compresses to `80%` JPEG, and Base64-encodes it into `inlineData`. Retrofit sends a `POST` to `v1beta/models/gemini-3.5-flash-lite:generateContent` with `responseMimeType: "application/json"`.
 4. **How is structured JSON parsed safely?**
    - `GeminiResponseParser` strips any accidental markdown fences, parses via Gson, validates status (`success`, `uncertain`, `no_food_detected`), rejects missing `food_name` or negative/unreasonable macro values, and surfaces friendly error states instead of crashing.
 5. **How does Room store scan history and calculate daily totals?**

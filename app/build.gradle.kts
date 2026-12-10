@@ -15,7 +15,7 @@ val localProps = Properties().apply {
 }
 
 val geminiApiKey: String = localProps.getProperty("GEMINI_API_KEY", "").trim()
-val geminiModel: String = localProps.getProperty("GEMINI_MODEL", "gemini-2.5-flash").trim()
+val geminiModel: String = localProps.getProperty("GEMINI_MODEL", "gemini-3.5-flash-lite").trim()
 
 android {
     namespace = "com.macrofit.app"

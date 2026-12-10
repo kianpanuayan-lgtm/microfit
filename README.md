@@ -11,7 +11,7 @@
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.1.10-7F52FF?style=flat-square&logo=kotlin&logoColor=white)](https://kotlinlang.org/)
 [![Jetpack Compose](https://img.shields.io/badge/Jetpack%20Compose-Material%203-4285F4?style=flat-square&logo=jetpackcompose&logoColor=white)](https://developer.android.com/compose)
 [![Android](https://img.shields.io/badge/Min%20SDK-26%20(Android%208.0+)-3DDC84?style=flat-square&logo=android&logoColor=white)](https://developer.android.com/)
-[![Gemini API](https://img.shields.io/badge/Google%20Gemini-2.5%20Flash%20Vision-1A73E8?style=flat-square&logo=google&logoColor=white)](https://ai.google.dev/)
+[![Gemini API](https://img.shields.io/badge/Google%20Gemini-3.5%20Flash%20Lite-1A73E8?style=flat-square&logo=google&logoColor=white)](https://ai.google.dev/)
 [![Room](https://img.shields.io/badge/Persistence-Room%20SQLite%20%2B%20DataStore-12150F?style=flat-square)](https://developer.android.com/training/data-storage/room)
 
 [Overview](#overview) · [Features](#features) · [Architecture](#architecture) · [Tech Stack](#tech-stack) · [Getting Started](#getting-started) · [Testing](#testing) · [Security & Privacy](#security--privacy)
@@ -35,7 +35,7 @@ Designed directly from the [MacroFit Figma Prototype](https://www.figma.com/desi
   - Graceful runtime permission handling with fallback to gallery upload and system settings.
 - **Google Gemini Vision Analysis**
   - Client-side image pipeline validates MIME types (JPG/PNG/WebP), corrects EXIF orientation, resizes longest edge to `<= 1280px`, and compresses to `80%` JPEG before Base64 `inlineData` upload.
-  - Requests structured JSON (`responseMimeType: "application/json"`) from `gemini-2.5-flash` and validates every field with `GeminiResponseParser`.
+  - Requests structured JSON (`responseMimeType: "application/json"`) from `gemini-3.5-flash-lite` and validates every field with `GeminiResponseParser`.
   - Handles `success`, `uncertain`, and `no_food_detected` responses, plus offline, timeout, rate-limit, and API error states with retry support and duplicate-request prevention.
 - **Daily Calorie & Macronutrient Tracking**
   - Real-time dashboard totals computed from Room SQLite for the device's local date: consumed calories, remaining calories, and progress bars for calories, protein, carbohydrates, and fat.
@@ -79,7 +79,7 @@ app/src/main/java/com/macrofit/app/
 | **UI Framework** | Jetpack Compose + Material 3 (Compose BOM `2025.02.00`) |
 | **Navigation** | Navigation Compose (`2.8.8`) |
 | **Architecture** | MVVM + Kotlin Coroutines & Flow |
-| **AI Vision** | Google Gemini REST API (`gemini-2.5-flash:generateContent`) |
+| **AI Vision** | Google Gemini REST API (`gemini-3.5-flash-lite:generateContent`) |
 | **Networking** | Retrofit `2.11.0`, OkHttp `4.12.0`, Gson |
 | **Camera & Media** | CameraX `1.4.1`, Android Photo Picker, Coil `2.7.0`, AndroidX ExifInterface |
 | **Persistence** | Room SQLite `2.6.1` (KSP) + DataStore Preferences `1.1.3` |
@@ -109,7 +109,7 @@ Create a `local.properties` file in the project root (`local.properties` is igno
 ```properties
 sdk.dir=/path/to/your/Android/Sdk
 GEMINI_API_KEY=your_gemini_api_key_here
-GEMINI_MODEL=gemini-2.5-flash
+GEMINI_MODEL=gemini-3.5-flash-lite
 ```
 
 ### 3. Build & Run

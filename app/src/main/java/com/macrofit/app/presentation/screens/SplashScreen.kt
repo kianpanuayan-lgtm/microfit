@@ -25,6 +25,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -41,9 +44,15 @@ fun SplashScreen(
     onNavigateToWelcome: () -> Unit,
     onNavigateToHome: () -> Unit
 ) {
-    LaunchedEffect(onboardingCompleted) {
-        if (onboardingCompleted != null) {
-            delay(1100L)
+    var minDurationElapsed by remember { mutableStateOf(false) }
+
+    LaunchedEffect(Unit) {
+        delay(2200L)
+        minDurationElapsed = true
+    }
+
+    LaunchedEffect(minDurationElapsed, onboardingCompleted) {
+        if (minDurationElapsed && onboardingCompleted != null) {
             if (onboardingCompleted) onNavigateToHome() else onNavigateToWelcome()
         }
     }

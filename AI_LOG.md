@@ -61,6 +61,14 @@ Rules:
 - **Discovery**: The development machine's default `C:\Program Files\Java\jdk-27` is newer than Gradle 8.11.1's supported runtime.
 - **Fix**: Built and tested using Eclipse Temurin JDK 21 (`jdk-21.0.13.1+2`) with `compileOptions` / `jvmTarget = 17` and documented JDK 17/21 in `README.md`.
 
+### Issue 4: "Could not read this image (file unreadable)" on Physical Device (Camera & Gallery)
+- **Discovery**: During live testing on a physical Android phone, both CameraX capture and Gallery upload failed with `"Could not read this image (file unreadable)"`. Root cause: `BitmapFactory.decodeStream(stream, null, boundsOptions)` always returns `null` when `inJustDecodeBounds = true`, causing the chained `?: throw ImageValidationError.InvalidImage("file unreadable")` on `.use { ... }` to trigger on every image.
+- **Fix**: Checked `openStream(context, uri) ?: throw ...` on the `InputStream` itself before calling `.use { BitmapFactory.decodeStream(...) }`, added `file://` fallback, and added `image/heic` / `image/heif` MIME support for modern Android cameras.
+
+### Issue 5: Figma Splash Screen Flashed Too Quickly on Android 12+ Devices
+- **Discovery**: On Android 12+, the OS system splash window overlapped most of the initial `1100ms` Compose splash delay, making the custom MacroFit `01 · Splash` screen barely visible.
+- **Fix**: Increased the minimum Compose splash display duration in `SplashScreen.kt` to `2200ms` so the branded black-and-lime splash screen renders clearly before transitioning to Welcome or Home.
+
 ---
 
 ## 4. Actual Testing Performed

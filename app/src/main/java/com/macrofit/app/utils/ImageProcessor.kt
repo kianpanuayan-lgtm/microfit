@@ -37,7 +37,9 @@ object ImageProcessor {
         "image/jpeg",
         "image/jpg",
         "image/png",
-        "image/webp"
+        "image/webp",
+        "image/heic",
+        "image/heif"
     )
 
     suspend fun prepareForGemini(context: Context, uri: Uri): Result<ProcessedImage> =
@@ -50,10 +52,13 @@ object ImageProcessor {
                 }
 
                 // Read image bounds first so we never OOM on 12MP+ camera photos.
+                // Note: decodeStream returns null when inJustDecodeBounds = true, so check the stream itself.
                 val boundsOptions = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-                resolver.openInputStream(uri)?.use { stream ->
+                val boundsStream = openStream(context, uri)
+                    ?: throw ImageValidationError.InvalidImage("file unreadable")
+                boundsStream.use { stream ->
                     BitmapFactory.decodeStream(stream, null, boundsOptions)
-                } ?: throw ImageValidationError.InvalidImage("file unreadable")
+                }
 
                 if (boundsOptions.outWidth <= 0 || boundsOptions.outHeight <= 0) {
                     throw ImageValidationError.InvalidImage("not a valid bitmap")
@@ -66,11 +71,13 @@ object ImageProcessor {
                 )
 
                 val decodeOptions = BitmapFactory.Options().apply { inSampleSize = sampleSize }
-                val decoded = resolver.openInputStream(uri)?.use { stream ->
+                val decodeStream = openStream(context, uri)
+                    ?: throw ImageValidationError.InvalidImage("file unreadable")
+                val decoded = decodeStream.use { stream ->
                     BitmapFactory.decodeStream(stream, null, decodeOptions)
                 } ?: throw ImageValidationError.InvalidImage("decode failed")
 
-                val orientation = resolver.openInputStream(uri)?.use { stream ->
+                val orientation = openStream(context, uri)?.use { stream ->
                     runCatching {
                         ExifInterface(stream).getAttributeInt(
                             ExifInterface.TAG_ORIENTATION,
@@ -160,12 +167,21 @@ object ImageProcessor {
         return Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, matrix, true)
     }
 
+    private fun openStream(context: Context, uri: Uri) =
+        if (uri.scheme == "file" && !uri.path.isNullOrBlank()) {
+            File(uri.path!!).takeIf { it.exists() }?.inputStream()
+        } else {
+            context.contentResolver.openInputStream(uri)
+        }
+
     private fun guessMimeFromPath(path: String?): String? {
         val lower = path?.lowercase() ?: return null
         return when {
             lower.endsWith(".jpg") || lower.endsWith(".jpeg") -> "image/jpeg"
             lower.endsWith(".png") -> "image/png"
             lower.endsWith(".webp") -> "image/webp"
+            lower.endsWith(".heic") -> "image/heic"
+            lower.endsWith(".heif") -> "image/heif"
             lower.endsWith(".gif") -> "image/gif"
             lower.endsWith(".bmp") -> "image/bmp"
             lower.endsWith(".pdf") -> "application/pdf"

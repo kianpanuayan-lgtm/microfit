@@ -73,6 +73,10 @@ Rules:
 - **Discovery**: During live food scanning on a physical phone, Gemini returned `HTTP 404 NOT_FOUND`: *"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite"*.
 - **Fix**: Updated `GEMINI_MODEL` in `local.properties`, `app/build.gradle.kts`, and `FoodAnalysisRepository.kt` to `gemini-3.5-flash-lite`, stripped any accidental `models/` prefix, and verified a live `HTTP 200` structured JSON meal recognition response.
 
+### Issue 7: Bottom Navigation Home Tab Unresponsive from Settings and Scan History
+- **Discovery**: After navigating to Settings or tapping "View Scan History" after saving a meal, tapping the Home tab in the bottom bar did not return to the Home Dashboard (while Scan and Settings still worked). Root cause: `onBottomTabSelected` used `popUpTo(Routes.HOME) { saveState = true }` with `restoreState = true` when navigating to `Routes.HOME`, causing Navigation Compose to pop and immediately re-restore the previous tab on top.
+- **Fix**: Updated `onBottomTabSelected` in `MacroFitNavHost.kt` to call `popBackStack(Routes.HOME, inclusive = false)` (with direct fallback navigation) for the Home tab and `popUpTo(Routes.HOME) { inclusive = false }` without `saveState`/`restoreState` for History and Settings.
+
 ---
 
 ## 4. Actual Testing Performed

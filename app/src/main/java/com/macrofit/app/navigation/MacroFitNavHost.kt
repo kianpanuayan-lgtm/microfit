@@ -97,13 +97,28 @@ fun MacroFitNavHost(
     }
 
     val onBottomTabSelected: (BottomNavTab) -> Unit = { tab ->
-        if (tab == BottomNavTab.SCAN) {
-            navController.navigate(Routes.SCANNER) { launchSingleTop = true }
-        } else {
-            navController.navigate(tab.route) {
-                popUpTo(Routes.HOME) { saveState = true }
-                launchSingleTop = true
-                restoreState = true
+        val currentRoute = navController.currentBackStackEntry?.destination?.route
+        if (currentRoute != tab.route) {
+            when (tab) {
+                BottomNavTab.SCAN -> {
+                    navController.navigate(Routes.SCANNER) { launchSingleTop = true }
+                }
+                BottomNavTab.HOME -> {
+                    val popped = navController.popBackStack(Routes.HOME, inclusive = false)
+                    if (!popped) {
+                        navController.navigate(Routes.HOME) {
+                            popUpTo(0) { inclusive = true }
+                            launchSingleTop = true
+                        }
+                    }
+                }
+                BottomNavTab.HISTORY,
+                BottomNavTab.SETTINGS -> {
+                    navController.navigate(tab.route) {
+                        popUpTo(Routes.HOME) { inclusive = false }
+                        launchSingleTop = true
+                    }
+                }
             }
         }
     }
